@@ -1,0 +1,31 @@
+
+name: Build SHEFFIELD 4X4 (Windows VST3)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --target Sheffield4x4_VST3 Sheffield4x4_Standalone --parallel
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item -Recurse "build/Sheffield4x4_artefacts/Release/VST3/SHEFFIELD 4X4.vst3" "dist/"
+          Copy-Item "build/Sheffield4x4_artefacts/Release/Standalone/SHEFFIELD 4X4.exe" "dist/"
+          Copy-Item install_vst3.bat "dist/"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHEFFIELD-4X4-Windows-VST3
+          path: dist
